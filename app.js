@@ -1,13 +1,15 @@
+import {setupInventory} from './inventory.js';
 import {showDice,closeDice} from './dice.js';
 import {createClient} from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
 import {URL,KEY} from './config.js';
 const db=createClient(URL,KEY), $=id=>document.getElementById(id);
 let user=null, active=null, channel=null, room=null, generation=0;
+const inventory=setupInventory(db,()=>({id:active,uid:user?.id,gm:room?.owner_id===user?.id}));
 const notice=s=>$('notice').textContent=s;
 function check(r){if(r.error)throw r.error;return r.data;}
 function show(id){for(const x of ['auth','home','room'])$(x).hidden=x!==id;}
 function bind(id,fn){$(id).onclick=async()=>{const b=$(id);b.disabled=true;try{await fn()}catch(e){notice(e.message||String(e))}finally{b.disabled=false}}}
-async function stop(){generation++;closeDice();seenRolls=null;active=null;room=null;if(channel){const c=channel;channel=null;await db.removeChannel(c)}}
+async function stop(){inventory.reset();generation++;closeDice();seenRolls=null;active=null;room=null;if(channel){const c=channel;channel=null;await db.removeChannel(c)}}
 async function lobby(){await stop();show('home');const p=check(await db.from('profiles').select('nickname').eq('id',user.id).maybeSingle());$('nick').value=p?.nickname||'';const rows=check(await db.from('sessions').select('id,name,status').order('created_at',{ascending:false}));$('rooms').replaceChildren(...rows.map(r=>{const b=document.createElement('button');b.textContent=r.name+' · '+r.status;b.onclick=()=>enter(r.id).catch(e=>notice(e.message));return b}));await loadCharacters();notice('온라인 · 로비');}
 async function profile(){const nickname=$('nick').value.trim();if(!nickname)throw Error('닉네임을 입력하세요.');check(await db.from('profiles').upsert({id:user.id,nickname}));}
 async function refresh(){const id=active,g=generation;if(!id)return;const [s,m,l]=await Promise.all([db.from('sessions').select('*').eq('id',id).single(),db.from('session_members').select('user_id,role,profiles(nickname)').eq('session_id',id),db.from('messages').select('id,content,created_at,sender_id,profiles(nickname)').eq('session_id',id).order('created_at',{ascending:false}).limit(200)]);if(g!==generation)return;room=check(s);const members=check(m), logs=check(l);$('roomTitle').textContent=room.name;$('meta').textContent='초대 코드: '+room.invite_code+' · '+room.status;$('gm').hidden=room.owner_id!==user.id;$('members').replaceChildren(...members.map(m=>{const li=document.createElement('li');li.textContent=(m.profiles?.nickname||'참가자')+' · '+(m.role==='gm'?'머리':'플레이어');return li}));$('log').textContent=logs.reverse().map(m=>(m.profiles?.nickname||'참가자')+': '+m.content).join('\n');$('log').scrollTop=$('log').scrollHeight;$('message').disabled=room.status==='closed';await refreshPC(id,g);await refreshDice(id,g,members,logs);}
