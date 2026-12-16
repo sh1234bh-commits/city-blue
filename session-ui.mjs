@@ -1,4 +1,4 @@
-import {paint,gradeLabel} from './grade-ui.mjs?v=5g';
+import {paint,gradeLabel} from './grade-ui.mjs?v=5g1';
 // Read-only summary of already authorized session rows. No network calls.
 export function renderSummary(root,pc,sins,virtues,extra=null){
  const doc=root.ownerDocument;const el=(t,v)=>{const n=doc.createElement(t);if(v!==undefined)n.textContent=String(v);return n;};

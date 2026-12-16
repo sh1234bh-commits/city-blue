@@ -1,8 +1,8 @@
 import {renderLog,renderMembers,initSessionControls} from './session-controls.mjs?v=4g6';
 let summarySequence=0;
-import {renderSummary,resetTools} from './session-ui.mjs?v=5g';
+import {renderSummary,resetTools} from './session-ui.mjs?v=5g1';
 import {createScreenRouter} from './ui-shell.mjs?v=4g6';
-import {setupInventory} from './inventory.js?v=5g';
+import {setupInventory} from './inventory.js?v=5g1';
 import {showDice,closeDice} from './dice.js';
 import {createClient} from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
 import {URL,KEY} from './config.js';
