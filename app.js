@@ -1,9 +1,9 @@
-import {renderLog,renderMembers,initSessionControls} from './session-controls.mjs?v=4g6';
+import {renderLog,renderMembers,initSessionControls} from './session-controls.mjs?v=5g3h';
 let summarySequence=0;
-import {renderSummary,resetTools} from './session-ui.mjs?v=5g2';
-import {createScreenRouter} from './ui-shell.mjs?v=4g6';
-import {setupInventory} from './inventory.js?v=5g2';
-import {showDice,closeDice} from './dice.js';
+import {renderSummary,resetTools} from './session-ui.mjs?v=5g3h';
+import {createScreenRouter} from './ui-shell.mjs?v=5g3h';
+import {setupInventory} from './inventory.js?v=5g3h';
+import {showDice,closeDice} from './dice.js?v=5g3h';
 import {createClient} from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
 import {URL,KEY} from './config.js';
 const db=createClient(URL,KEY), $=id=>document.getElementById(id);
