@@ -1,0 +1,2 @@
+.cb-policy{display:grid;gap:8px;min-width:0;border:1px solid #78674e;padding:10px}.cb-policy textarea{width:100%;box-sizing:border-box;font-family:monospace;resize:vertical}.cb-policy textarea:disabled{opacity:.6}
+.cb-policy-field{display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px;align-items:start;margin-block:6px}.cb-policy-field label{display:grid;gap:4px;min-width:0}.cb-policy-field small{grid-column:2;color:#e99}.cb-policy-field input:not([type=checkbox]),.cb-policy-field select{width:100%;box-sizing:border-box}.cb-policy-field textarea{min-height:3em}

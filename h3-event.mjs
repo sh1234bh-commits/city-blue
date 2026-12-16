@@ -1,0 +1,2 @@
+export const modes=['entry','repeat','periodic','manual'];
+export function eventErrors(kind,event,registered=[]){if(kind==='active')return event===null?[]:['액티브 이벤트는 null'];if(kind!=='passive'||!event||!modes.includes(event.mode)||typeof event.key!=='string'||!registered.includes(event.key))return ['등록된 이벤트 필요'];if((event.key==='manual'&&event.mode!=='manual')||(event.key==='condition_enter'&&event.mode!=='entry'))return ['이벤트 방식 불일치'];return []}

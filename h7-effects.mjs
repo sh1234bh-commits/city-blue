@@ -1,0 +1,8 @@
+import {formulaValid,staticNumber,literal} from './h5-cost.mjs';
+import {checkTree,constant} from './h2-tree.mjs';
+import {exact} from './h2-values.mjs';
+export const targets=['self','single','multiple','item'];
+export const newEffect=kind=>({kind,target:'self',formula:literal(0),condition:constant(false),rounding:'keep'});
+export function effectKeys(keys=[]){if(!Array.isArray(keys)||keys.some(k=>typeof k!=='string'||!/^[a-z][a-z0-9_]{0,63}$/.test(k))||new Set(keys).size!==keys.length)throw Error('효과 등록 목록 오류');return [...keys]}
+export function effectIssues(d,keys=[]){const h=d.h1,out=[],add=(path,message)=>out.push({path,message});if(!['cancel_all','skip'].includes(h.effect_failure))add('h1.effect_failure','실패 정책 오류');if(!Array.isArray(h.effects)){add('h1.effects','효과 목록 오류');return out}const s={rollIds:d.rolls.map(r=>r.id),rollCounts:Object.fromEntries(d.rolls.filter(r=>r.mode==='general').map(r=>[r.id,r.count]))};h.effects.forEach((e,i)=>{const p=`h1.effects.${i}`;if(!e||typeof e!=='object'||!exact(e,['kind','target','formula','condition','rounding'])){add(p,'효과 구조 오류');return}if(!keys.includes(e.kind)||!targets.includes(e.target)||!['keep','floor','round','ceil'].includes(e.rounding))add(p,'등록 효과·대상·변환 오류');if(!formulaValid(e.formula,s))add(p+'.formula','계산식 오류');else try{staticNumber(e.formula)}catch(err){add(p+'.formula',err.message)}for(const m of checkTree(e.condition,s))add(p+'.condition',m)});return out}
+export function moveEffect(list,i,delta){const j=i+delta;if(!Number.isInteger(i)||![-1,1].includes(delta)||i<0||i>=list.length||j<0||j>=list.length)throw Error('효과 순서 오류');const n=structuredClone(list);[n[i],n[j]]=[n[j],n[i]];return n}
