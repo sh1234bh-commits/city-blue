@@ -1,4 +1,4 @@
-import {setupInventory} from './inventory.js?v=4a';
+import {setupInventory} from './inventory.js?v=4f';
 import {showDice,closeDice} from './dice.js';
 import {createClient} from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
 import {URL,KEY} from './config.js';
