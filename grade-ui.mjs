@@ -1,7 +1,7 @@
 export const gradeFields=['name','color','description','sort_order'];
 export const gradeKey=d=>d?.grade_snapshot?.grade_id?'id:'+d.grade_snapshot.grade_id:d?.grade?'legacy:'+d.grade:'none';
 export const gradeLabel=d=>{const s=d?.grade_snapshot;return s?.grade_id?`${s.name} · ${s.version==null?'혼합 버전':'v'+s.version}`:d?.grade?`${d.grade} · 기존 문자열`:'미지정'};
-export function paint(node,d){const c=d?.grade_snapshot?.color;if(/^#[0-9a-f]{6}$/i.test(c??''))node.style.color=c;return node}
+export function paint(node,d){const c=d?.grade_snapshot?.color;if(/^#[0-9a-f]{6}$/i.test(c??'')){node.style.setProperty('color',c,'important');node.style.setProperty('--item-grade',c);}return node}
 export const target=(kind,id,d)=>({kind,id,expected:{grade:d?.grade??null,grade_snapshot:d?.grade_snapshot??null}});
 const el=(tag,t)=>{const n=document.createElement(tag);if(t!=null)n.textContent=t;return n};
 const select=entries=>{const n=el('select');for(const [v,t] of entries)n.add(new Option(t,v));return n};

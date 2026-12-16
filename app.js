@@ -1,8 +1,8 @@
 import {renderLog,renderMembers,initSessionControls} from './session-controls.mjs?v=4g6';
 let summarySequence=0;
-import {renderSummary,resetTools} from './session-ui.mjs?v=5g1';
+import {renderSummary,resetTools} from './session-ui.mjs?v=5g2';
 import {createScreenRouter} from './ui-shell.mjs?v=4g6';
-import {setupInventory} from './inventory.js?v=5g1';
+import {setupInventory} from './inventory.js?v=5g2';
 import {showDice,closeDice} from './dice.js';
 import {createClient} from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
 import {URL,KEY} from './config.js';
@@ -16,7 +16,7 @@ initSessionControls(document);
 function show(id){screens.show(id);}
 function bind(id,fn){$(id).onclick=async()=>{const b=$(id);b.disabled=true;try{await fn()}catch(e){notice(e.message||String(e))}finally{b.disabled=id==='send'&&(!active||room?.status==='closed')}}}
 async function stop(){resetTools(document);inventory.reset();generation++;refreshTask=null;refreshAgain=false;closeDice();seenRolls=null;conditionDrafts.clear();active=null;room=null;if(channel){const c=channel;channel=null;await db.removeChannel(c)}}
-async function lobby(){await stop();show('home');const p=check(await db.from('profiles').select('nickname').eq('id',user.id).maybeSingle());$('nick').value=p?.nickname||'';const rows=check(await db.from('sessions').select('id,name,status').order('created_at',{ascending:false}));$('rooms').replaceChildren(...rows.map(r=>{const b=document.createElement('button');b.textContent=r.name+' · '+r.status;b.onclick=()=>enter(r.id).catch(e=>notice(e.message));return b}));await loadCharacters();notice('온라인 · 로비');}
+async function lobby(){await stop();$('developerLink').hidden=true;show('home');const dev=await db.rpc('cb_is_developer');$('developerLink').hidden=dev.error||dev.data!==true;const p=check(await db.from('profiles').select('nickname').eq('id',user.id).maybeSingle());$('nick').value=p?.nickname||'';const rows=check(await db.from('sessions').select('id,name,status').order('created_at',{ascending:false}));$('rooms').replaceChildren(...rows.map(r=>{const b=document.createElement('button');b.textContent=r.name+' · '+r.status;b.onclick=()=>enter(r.id).catch(e=>notice(e.message));return b}));await loadCharacters();notice('온라인 · 로비');}
 async function profile(){const nickname=$('nick').value.trim();if(!nickname)throw Error('닉네임을 입력하세요.');check(await db.from('profiles').upsert({id:user.id,nickname}));}
 let refreshTask=null, refreshAgain=false;
 async function refresh(){if(!active)return; if(refreshTask){refreshAgain=true;return refreshTask;} const epoch=generation;const task=(async()=>{do{refreshAgain=false;await refreshOnce();}while(refreshAgain&&active&&epoch===generation);})();refreshTask=task;try{return await task;}finally{if(refreshTask===task)refreshTask=null;}}
