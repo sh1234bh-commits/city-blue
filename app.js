@@ -1,14 +1,14 @@
 import {renderLog,renderMembers,initSessionControls} from './session-controls.mjs?v=4g6';
 let summarySequence=0;
-import {renderSummary,resetTools} from './session-ui.mjs?v=4g6';
+import {renderSummary,resetTools} from './session-ui.mjs?v=5g';
 import {createScreenRouter} from './ui-shell.mjs?v=4g6';
-import {setupInventory} from './inventory.js?v=4g6';
+import {setupInventory} from './inventory.js?v=5g';
 import {showDice,closeDice} from './dice.js';
 import {createClient} from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
 import {URL,KEY} from './config.js';
 const db=createClient(URL,KEY), $=id=>document.getElementById(id);
 let user=null, active=null, channel=null, room=null, generation=0;
-const inventory=setupInventory(db,()=>({id:active,uid:user?.id,gm:room?.owner_id===user?.id}));
+const inventory=setupInventory(db,()=>({id:active,uid:user?.id,gm:room?.owner_id===user?.id,closed:room?.status==='closed'}));
 const notice=s=>$('notice').textContent=s;
 function check(r){if(r.error)throw r.error;return r.data;}
 const screens=createScreenRouter(document);
